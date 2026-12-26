@@ -1,0 +1,1019 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>REMESAS BALTODANO - Mesa de Operaciones P2P</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #070709;
+            --panel-bg: #101014;
+            --section-bg: #16161b;
+            --border-color: rgba(212, 175, 55, 0.16);
+            --border-subtle: #24242c;
+            --accent-gold: #d4af37;
+            --accent-gold-light: #f0d77b;
+            --accent-gold-dark: #aa841e;
+            --text-main: #f4f4f6;
+            --text-muted: #9898a6;
+            --profit-green: #22c55e;
+            --loss-red: #ef4444;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+            background:
+                radial-gradient(circle at 50% 0%, rgba(212, 175, 55, 0.08) 0%, transparent 45%),
+                linear-gradient(180deg, #070709 0%, #0b0b0f 100%);
+            color: var(--text-main);
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            min-height: 100vh;
+            margin: 0;
+            padding: 24px 16px;
+            box-sizing: border-box;
+        }
+
+        .dashboard {
+            background-color: var(--panel-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            width: 100%;
+            max-width: 1060px;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 22px;
+            padding: 30px;
+            box-shadow:
+                0 24px 60px rgba(0, 0, 0, 0.9),
+                0 0 0 1px rgba(255, 255, 255, 0.02) inset;
+        }
+
+        .header {
+            grid-column: 1 / -1;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 20px;
+            margin-bottom: 4px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 18px;
+        }
+
+        .brand img.logo {
+            height: 80px;
+            width: auto;
+            display: block;
+            object-fit: contain;
+            filter: drop-shadow(0 6px 18px rgba(212, 175, 55, 0.28));
+        }
+
+        .brand-text h1 {
+            font-family: 'Cinzel', Georgia, serif;
+            margin: 0;
+            background: linear-gradient(135deg, var(--accent-gold-light) 0%, var(--accent-gold) 55%, var(--accent-gold-dark) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            font-size: 26px;
+            font-weight: 700;
+            letter-spacing: 1.4px;
+        }
+
+        .brand-text p {
+            margin: 4px 0 0 0;
+            font-size: 12.5px;
+            color: var(--text-muted);
+            letter-spacing: 0.3px;
+        }
+
+        .header-controls {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .currency-selector {
+            background-color: #0b0b0e;
+            color: var(--accent-gold-light);
+            border: 1px solid var(--border-color);
+            padding: 10px 14px;
+            border-radius: 9px;
+            font-size: 13.5px;
+            font-weight: 600;
+            cursor: pointer;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        .currency-selector:hover, .currency-selector:focus {
+            border-color: var(--accent-gold);
+        }
+
+        .btn-mode {
+            background-color: rgba(212, 175, 55, 0.06);
+            color: var(--accent-gold-light);
+            border: 1px solid var(--accent-gold);
+            padding: 10px 15px;
+            border-radius: 9px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-mode.active, .btn-mode:hover {
+            background: linear-gradient(135deg, var(--accent-gold-light), var(--accent-gold));
+            color: #09090b;
+        }
+
+        .section-block {
+            background-color: var(--section-bg);
+            border: 1px solid var(--border-subtle);
+            border-radius: 12px;
+            padding: 18px;
+            display: flex;
+            flex-direction: column;
+            gap: 13px;
+            margin-bottom: 16px;
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25);
+        }
+
+        .section-title {
+            font-size: 11.5px;
+            color: var(--accent-gold-light);
+            text-transform: uppercase;
+            letter-spacing: 1.1px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+            padding-bottom: 8px;
+            font-weight: 700;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-api {
+            background-color: rgba(212, 175, 55, 0.1);
+            color: var(--accent-gold-light);
+            border: 1px solid rgba(212, 175, 55, 0.45);
+            border-radius: 7px;
+            padding: 5px 11px;
+            font-size: 11px;
+            font-weight: 600;
+            cursor: pointer;
+            text-transform: none;
+            letter-spacing: 0;
+            transition: all 0.2s;
+        }
+
+        .btn-api:hover {
+            background-color: var(--accent-gold);
+            color: #09090b;
+        }
+
+        .api-status {
+            font-size: 11.5px;
+            color: var(--text-muted);
+            margin-top: -6px;
+        }
+
+        .bono-badge {
+            display: none;
+            background: linear-gradient(90deg, rgba(212, 175, 55, 0.16), rgba(212, 175, 55, 0.06));
+            border: 1px solid rgba(212, 175, 55, 0.55);
+            color: var(--accent-gold-light);
+            border-radius: 8px;
+            padding: 8px 12px;
+            font-size: 12.5px;
+            font-weight: 600;
+            text-align: center;
+        }
+
+        .bono-badge.activo {
+            display: block;
+        }
+
+        .input-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .input-row {
+            display: flex;
+            gap: 12px;
+        }
+
+        .input-row .input-group {
+            flex: 1;
+        }
+
+        label {
+            font-size: 11.5px;
+            font-weight: 500;
+            color: var(--text-muted);
+            margin-bottom: 5px;
+        }
+
+        input {
+            background-color: #0a0a0d;
+            border: 1px solid var(--border-subtle);
+            color: var(--text-main);
+            padding: 11px 12px;
+            border-radius: 8px;
+            font-size: 15px;
+            font-variant-numeric: tabular-nums;
+            transition: border-color 0.2s, box-shadow 0.2s;
+            width: 100%;
+            box-sizing: border-box;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: var(--accent-gold);
+            box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.14);
+        }
+
+        input.tasa-final {
+            border: 1px solid rgba(212, 175, 55, 0.65);
+            color: var(--accent-gold-light);
+            font-weight: 700;
+            background-color: rgba(212, 175, 55, 0.08);
+        }
+
+        .info-card {
+            background: linear-gradient(135deg, #131318 0%, #0e0e12 100%);
+            border: 1px dashed rgba(212, 175, 55, 0.45);
+            border-radius: 10px;
+            padding: 15px 18px;
+        }
+
+        .info-card p {
+            margin: 6px 0 0 0;
+            font-size: 13px;
+            display: flex;
+            justify-content: space-between;
+            color: var(--text-main);
+            font-variant-numeric: tabular-nums;
+        }
+
+        .info-card span {
+            font-weight: 700;
+        }
+
+        .comp-card {
+            background-color: var(--section-bg);
+            border: 1px solid var(--border-subtle);
+            border-radius: 12px;
+            padding: 16px 18px;
+            display: flex;
+            flex-direction: column;
+            gap: 11px;
+        }
+
+        .comp-result {
+            background-color: #0a0a0d;
+            border: 1px solid var(--border-subtle);
+            border-radius: 8px;
+            padding: 11px 13px;
+            font-size: 12.5px;
+            line-height: 1.5;
+            color: var(--text-main);
+        }
+
+        .output-section {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .result-card {
+            background-color: #0b0b0f;
+            border: 1px solid var(--border-subtle);
+            border-radius: 10px;
+            padding: 14px 18px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .result-card.highlight {
+            background: linear-gradient(90deg, rgba(212, 175, 55, 0.08) 0%, #0b0b0f 100%);
+            border-left: 3px solid var(--accent-gold);
+            border-color: rgba(212, 175, 55, 0.25);
+            border-left-width: 3px;
+            border-left-color: var(--accent-gold);
+        }
+
+        .result-label {
+            font-size: 13px;
+            color: var(--text-muted);
+        }
+
+        .result-value {
+            font-size: 16.5px;
+            font-weight: 700;
+            letter-spacing: 0.2px;
+        }
+
+        .profit-value {
+            font-size: 24px;
+            color: var(--profit-green);
+        }
+
+        .loss-value {
+            font-size: 24px;
+            color: var(--loss-red);
+        }
+
+        .status-bar {
+            background-color: #0b0b0f;
+            padding: 13px 15px;
+            border-radius: 10px;
+            text-align: center;
+            font-size: 13px;
+            font-weight: 600;
+            border: 1px dashed var(--border-subtle);
+        }
+
+        .actions-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        .btn-cierre, .btn-register, .btn-secondary {
+            border: none;
+            border-radius: 10px;
+            padding: 13px 15px;
+            font-size: 13.5px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: transform 0.12s, box-shadow 0.2s, opacity 0.2s;
+        }
+
+        .btn-cierre {
+            background: linear-gradient(135deg, #1d1d24 0%, #141418 100%);
+            color: var(--accent-gold-light);
+            border: 1px solid rgba(212, 175, 55, 0.65);
+        }
+
+        .btn-register {
+            background: linear-gradient(135deg, var(--accent-gold-light) 0%, var(--accent-gold) 55%, var(--accent-gold-dark) 100%);
+            color: #09090b;
+            box-shadow: 0 6px 18px rgba(212, 175, 55, 0.22);
+        }
+
+        .btn-secondary {
+            background-color: #1c1c22;
+            color: var(--text-main);
+            border: 1px solid var(--border-subtle);
+            padding: 8px 13px;
+            font-size: 12.5px;
+            border-radius: 8px;
+        }
+
+        .btn-cierre:hover, .btn-register:hover, .btn-secondary:hover {
+            opacity: 0.94;
+            transform: translateY(-1px);
+        }
+
+        .history-panel {
+            grid-column: 1 / -1;
+            background-color: var(--section-bg);
+            border: 1px solid var(--border-subtle);
+            border-radius: 12px;
+            padding: 20px;
+            margin-top: 6px;
+        }
+
+        .history-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 14px;
+        }
+
+        .history-stats {
+            font-size: 13px;
+            color: var(--text-muted);
+            font-variant-numeric: tabular-nums;
+            margin-top: 4px;
+        }
+
+        .history-stats strong {
+            color: var(--profit-green);
+        }
+
+        .table-wrap {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13px;
+            font-variant-numeric: tabular-nums;
+        }
+
+        th, td {
+            text-align: left;
+            padding: 10px 11px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        th {
+            color: var(--accent-gold-light);
+            font-weight: 600;
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        tbody tr:hover {
+            background-color: rgba(212, 175, 55, 0.04);
+        }
+
+        body.modo-cliente .privado {
+            display: none !important;
+        }
+
+        body.modo-cliente .dashboard {
+            max-width: 780px;
+        }
+
+        @media (max-width: 780px) {
+            .dashboard {
+                grid-template-columns: 1fr;
+                padding: 18px;
+            }
+            .input-row, .actions-grid {
+                flex-direction: column;
+                grid-template-columns: 1fr;
+            }
+            .header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            .brand img.logo {
+                height: 62px;
+            }
+            .brand-text h1 {
+                font-size: 21px;
+            }
+            .header-controls, .currency-selector {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="dashboard">
+        <div class="header">
+            <div class="brand">
+                <img class="logo" id="logoImg" src="./LOGO_sin fondo.png" alt="Logo REMESAS BALTODANO">
+                <div class="brand-text">
+                    <h1>REMESAS BALTODANO</h1>
+                    <p>Mesa de Operaciones P2P • Perú → Venezuela (Pago Móvil)</p>
+                </div>
+            </div>
+            <div class="header-controls">
+                <button class="btn-mode" id="btnModoCliente" onclick="toggleModoCliente()">👁️ Modo Cliente</button>
+                <select id="inpMoneda" class="currency-selector" onchange="cambiarMoneda()">
+                    <option value="PEN">Divisa Base: SOLES (PEN)</option>
+                    <option value="USD">Divisa Base: DÓLARES (USD)</option>
+                </select>
+            </div>
+        </div>
+
+        <!-- COLUMNA IZQUIERDA: INPUTS -->
+        <div>
+            <div class="section-block">
+                <div class="section-title">1. Entrada de Capital (Bidireccional)</div>
+                <div class="input-row">
+                    <div class="input-group">
+                        <label id="lblCapital">Capital del Cliente (Soles)</label>
+                        <input type="number" id="inpMonto" value="100" step="1" oninput="calcularDesdeCapital()">
+                    </div>
+                    <div class="input-group">
+                        <label>Bolívares a Recibir (Inverso)</label>
+                        <input type="number" id="inpMontoBs" value="0" step="100" oninput="calcularDesdeBolivares()">
+                    </div>
+                </div>
+                <div class="input-group privado">
+                    <label>Cliente / WhatsApp (Opcional para historial)</label>
+                    <input type="text" id="inpCliente" placeholder="Ej: Juan Pérez - 987654321">
+                </div>
+                <div class="bono-badge" id="bonoBadge">🎉 ¡Bono VIP aplicado! +5.00 Bs extra por envío mayor a S/ 300.</div>
+            </div>
+
+            <div class="section-block">
+                <div class="section-title">
+                    <span>2. Estrategia de Precio (Marketing)</span>
+                    <button class="btn-api" id="btnActualizarBCV" onclick="actualizarBCV()">🔄 Actualizar BCV</button>
+                </div>
+                <div class="api-status" id="apiStatus">BCV en modo manual (pulsa actualizar para consultar API pública).</div>
+                <div class="input-row">
+                    <div class="input-group">
+                        <label>Tasa BCV (Bs/$)</label>
+                        <input type="number" id="inpBCV" value="949.22" step="0.01" oninput="calcularTasaOfertada()">
+                    </div>
+                    <div class="input-group">
+                        <label>Ajuste BCV (%)</label>
+                        <input type="number" id="inpAjusteBCV" value="0" step="0.1" placeholder="Ej: 5 o -2" oninput="calcularTasaOfertada()">
+                    </div>
+                </div>
+                <div class="input-row">
+                    <div class="input-group">
+                        <label>Tipo de Cambio Perú (S/ por $)</label>
+                        <input type="number" id="inpDolarLocal" value="3.75" step="0.01" oninput="calcularTasaOfertada()">
+                    </div>
+                    <div class="input-group">
+                        <label id="lblTasa">Tasa Final al Cliente (Bs/Sol)</label>
+                        <input type="number" id="inpTasaCliente" class="tasa-final" value="253.13" step="0.01" oninput="calcularDesdeCapital()">
+                    </div>
+                </div>
+            </div>
+
+            <div class="section-block privado">
+                <div class="section-title">3. Costos Reales (Binance P2P)</div>
+                <div class="input-row">
+                    <div class="input-group">
+                        <label id="lblCosto">Tu Costo USDT (S/)</label>
+                        <input type="number" id="inpCostoUsdt" value="3.457" step="0.001" oninput="calcularDesdeCapital()">
+                    </div>
+                    <div class="input-group">
+                        <label>Tu Venta USDT (Bs)</label>
+                        <input type="number" id="inpVentaUsdt" value="642.00" step="0.01" oninput="calcularDesdeCapital()">
+                    </div>
+                </div>
+                <div class="input-group">
+                    <label>Comisión / Fee Banco o Red (%)</label>
+                    <input type="number" id="inpFee" value="0" step="0.05" placeholder="Ej: 0.3" oninput="calcularDesdeCapital()">
+                </div>
+            </div>
+
+            <div class="info-card privado">
+                <p id="titConversion" style="color: var(--accent-gold-light); margin-bottom: 6px; font-weight: 600;">📊 Equivalente en Dólares (USD)</p>
+                <p>Capital Movido: <span id="outCapitalInverso">$ 0.00</span></p>
+                <p>Tu Ganancia Neta: <span id="outGananciaInversa" style="color: var(--profit-green);">$ 0.00</span></p>
+            </div>
+        </div>
+
+        <!-- COLUMNA DERECHA: RESULTADOS -->
+        <div class="output-section">
+            <div class="result-card privado">
+                <span class="result-label">Tasa de Equilibrio (Límite):</span>
+                <span class="result-value" id="outEquilibrio">0.00 Bs/S/</span>
+            </div>
+            <div class="result-card highlight">
+                <span class="result-label">Bolívares a Transferir (incl. Bono):</span>
+                <span class="result-value" id="outBolivares">0.00 Bs</span>
+            </div>
+            <div class="result-card privado">
+                <span class="result-label">USDT Requeridos (Binance):</span>
+                <span class="result-value" id="outUsdt">0.00 USDT</span>
+            </div>
+            <div class="result-card privado">
+                <span class="result-label">Tu Costo Total (incl. Fee):</span>
+                <span class="result-value" id="outCostoReal">S/ 0.00</span>
+            </div>
+            <div class="result-card highlight privado">
+                <span class="result-label">GANANCIA NETA:</span>
+                <span class="result-value profit-value" id="outGanancia">S/ 0.00</span>
+            </div>
+            <div class="result-card privado">
+                <span class="result-label">Margen de Rentabilidad:</span>
+                <span class="result-value" id="outMargen">0.00%</span>
+            </div>
+
+            <div class="status-bar privado" id="statusBar">
+                Panel sincronizado. Listo para operar.
+            </div>
+
+            <div class="actions-grid">
+                <button class="btn-cierre" id="btnCierre" onclick="copiarCierre()">
+                    📩 Copiar Cierre (Pago Móvil)
+                </button>
+                <button class="btn-register privado" onclick="registrarOperacion()">
+                    💾 Registrar Operación
+                </button>
+            </div>
+
+            <!-- COMPARADOR COMPETENCIA FB / REDES -->
+            <div class="comp-card privado">
+                <div class="section-title" style="margin-bottom:0;">Comparador Competencia (FB / Redes)</div>
+                <div class="input-row">
+                    <div class="input-group">
+                        <label>Competencia 1 (FB/WhatsApp)</label>
+                        <input type="number" id="inpComp1" value="" step="0.01" placeholder="Ej: 138.00" oninput="actualizarComparador()">
+                    </div>
+                    <div class="input-group">
+                        <label>Competencia 2 (Opcional)</label>
+                        <input type="number" id="inpComp2" value="" step="0.01" placeholder="Ej: 140.00" oninput="actualizarComparador()">
+                    </div>
+                </div>
+                <div class="comp-result" id="outComparador">
+                    Ingresa una tasa vista en Facebook o WhatsApp para comparar tu oferta.
+                </div>
+            </div>
+        </div>
+
+        <!-- HISTORIAL DEL DÍA -->
+        <div class="history-panel privado">
+            <div class="history-header">
+                <div>
+                    <div class="section-title" style="border:none; padding:0; margin:0;">4. Historial de Operaciones y Clientes</div>
+                    <div class="history-stats" id="historyStats">0 operaciones • Ganancia acumulada: <strong>S/ 0.00</strong></div>
+                </div>
+                <div style="display:flex; gap:8px;">
+                    <button class="btn-secondary" onclick="exportarCSV()">⬇️ Exportar CSV</button>
+                    <button class="btn-secondary" onclick="limpiarHistorial()">🗑️ Limpiar todo</button>
+                </div>
+            </div>
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Hora</th>
+                            <th>Cliente</th>
+                            <th>Moneda</th>
+                            <th>Capital</th>
+                            <th>Tasa</th>
+                            <th>Bolívares</th>
+                            <th>Bono</th>
+                            <th>USDT</th>
+                            <th>Ganancia</th>
+                            <th>Acción</th>
+                        </tr>
+                    </thead>
+                    <tbody id="historyBody"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let simbolo = "S/ ";
+        let simboloTasa = "Bs/S/";
+        let modoActual = 'PEN';
+        let bonoActualBs = 0;
+        let historial = JSON.parse(localStorage.getItem('rb_historial') || '[]');
+
+        const STORAGE_KEY = 'rb_config_p2p';
+
+        function guardarConfig() {
+            const cfg = {
+                modo: modoActual,
+                bcv: document.getElementById('inpBCV').value,
+                ajuste: document.getElementById('inpAjusteBCV').value,
+                dolarLocal: document.getElementById('inpDolarLocal').value,
+                costoUsdt: document.getElementById('inpCostoUsdt').value,
+                ventaUsdt: document.getElementById('inpVentaUsdt').value,
+                fee: document.getElementById('inpFee').value,
+                comp1: document.getElementById('inpComp1').value,
+                comp2: document.getElementById('inpComp2').value
+            };
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(cfg));
+        }
+
+        function cargarConfig() {
+            const raw = localStorage.getItem(STORAGE_KEY);
+            if (!raw) return;
+            try {
+                const cfg = JSON.parse(raw);
+                if (cfg.modo) document.getElementById('inpMoneda').value = cfg.modo;
+                if (cfg.bcv) document.getElementById('inpBCV').value = cfg.bcv;
+                if (cfg.ajuste !== undefined) document.getElementById('inpAjusteBCV').value = cfg.ajuste;
+                if (cfg.dolarLocal) document.getElementById('inpDolarLocal').value = cfg.dolarLocal;
+                if (cfg.costoUsdt) document.getElementById('inpCostoUsdt').value = cfg.costoUsdt;
+                if (cfg.ventaUsdt) document.getElementById('inpVentaUsdt').value = cfg.ventaUsdt;
+                if (cfg.fee !== undefined) document.getElementById('inpFee').value = cfg.fee;
+                if (cfg.comp1 !== undefined) document.getElementById('inpComp1').value = cfg.comp1;
+                if (cfg.comp2 !== undefined) document.getElementById('inpComp2').value = cfg.comp2;
+            } catch (e) {}
+        }
+
+        async function actualizarBCV() {
+            const btn = document.getElementById('btnActualizarBCV');
+            const status = document.getElementById('apiStatus');
+            btn.disabled = true;
+            btn.innerText = "Consultando...";
+            status.innerText = "Conectando con ve.dolarapi.com...";
+            status.style.color = "var(--accent-gold-light)";
+
+            try {
+                const res = await fetch('https://ve.dolarapi.com/v1/dolares/oficial');
+                if (!res.ok) throw new Error('HTTP ' + res.status);
+                const data = await res.json();
+                const promedio = parseFloat(data.promedio);
+                if (!isNaN(promedio) && promedio > 0) {
+                    document.getElementById('inpBCV').value = promedio.toFixed(2);
+                    const fecha = data.fechaActualizacion
+                        ? new Date(data.fechaActualizacion).toLocaleString('es-PE', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })
+                        : 'hoy';
+                    status.innerText = `BCV actualizado: ${promedio.toFixed(2)} Bs/$ (ref. ${fecha}).`;
+                    status.style.color = "var(--profit-green)";
+                    calcularTasaOfertada();
+                } else {
+                    throw new Error('Dato inválido');
+                }
+            } catch (e) {
+                status.innerText = "No se pudo consultar la API ahora; se mantiene tu valor manual.";
+                status.style.color = "var(--loss-red)";
+            } finally {
+                btn.disabled = false;
+                btn.innerText = "🔄 Actualizar BCV";
+            }
+        }
+
+        function actualizarComparador() {
+            const miTasa = parseFloat(document.getElementById('inpTasaCliente').value) || 0;
+            const c1 = parseFloat(document.getElementById('inpComp1').value);
+            const c2 = parseFloat(document.getElementById('inpComp2').value);
+            const out = document.getElementById('outComparador');
+
+            const lineas = [];
+            [{ nom: 'Comp. 1', val: c1 }, { nom: 'Comp. 2', val: c2 }].forEach(item => {
+                if (!isNaN(item.val) && item.val > 0) {
+                    const diff = miTasa - item.val;
+                    const pct = (diff / item.val) * 100;
+                    const signo = diff > 0 ? '+' : '';
+                    let etiqueta = 'empatado';
+                    let color = 'var(--accent-gold-light)';
+                    if (diff > 0.01) { etiqueta = 'por encima (más atractiva)'; color = 'var(--profit-green)'; }
+                    else if (diff < -0.01) { etiqueta = 'por debajo'; color = 'var(--accent-gold)'; }
+                    lineas.push(`<span style="color:${color}; font-weight:700;">${item.nom} (${item.val.toFixed(2)}):</span> Estás ${signo}${diff.toFixed(2)} ${simboloTasa} (${signo}${pct.toFixed(2)}%) — ${etiqueta}.`);
+                }
+            });
+
+            out.innerHTML = lineas.length > 0
+                ? lineas.join('<br>')
+                : 'Ingresa una tasa vista en Facebook o WhatsApp para comparar tu oferta.';
+
+            guardarConfig();
+        }
+
+        function toggleModoCliente() {
+            const activo = document.body.classList.toggle('modo-cliente');
+            const btn = document.getElementById('btnModoCliente');
+            btn.classList.toggle('active', activo);
+            btn.innerText = activo ? '🔓 Modo Operador' : '👁️ Modo Cliente';
+        }
+
+        function cambiarMoneda(mantenerCosto = false) {
+            modoActual = document.getElementById('inpMoneda').value;
+
+            if (modoActual === 'PEN') {
+                simbolo = "S/ ";
+                simboloTasa = "Bs/S/";
+                document.getElementById('lblCapital').innerText = "Capital del Cliente (Soles)";
+                document.getElementById('lblCosto').innerText = "Tu Costo USDT (S/)";
+                document.getElementById('lblTasa').innerText = "Tasa Final al Cliente (Bs/Sol)";
+                document.getElementById('titConversion').innerText = "📊 Equivalente en Dólares (USD)";
+                if (!mantenerCosto) document.getElementById('inpCostoUsdt').value = "3.457";
+            } else {
+                simbolo = "$ ";
+                simboloTasa = "Bs/$";
+                document.getElementById('lblCapital').innerText = "Capital del Cliente (Dólares)";
+                document.getElementById('lblCosto').innerText = "Tu Costo USDT ($)";
+                document.getElementById('lblTasa').innerText = "Tasa Final al Cliente (Bs/$)";
+                document.getElementById('titConversion').innerText = "📊 Equivalente en Soles (PEN)";
+                if (!mantenerCosto) document.getElementById('inpCostoUsdt').value = "1.015";
+            }
+            calcularTasaOfertada();
+        }
+
+        function calcularTasaOfertada() {
+            const bcv = parseFloat(document.getElementById('inpBCV').value) || 0;
+            const ajuste = parseFloat(document.getElementById('inpAjusteBCV').value) || 0;
+            const dolarLocal = parseFloat(document.getElementById('inpDolarLocal').value) || 1;
+
+            let tasaFinalUsd = bcv + (bcv * (ajuste / 100));
+            let tasaFinal = (modoActual === 'PEN') ? (tasaFinalUsd / dolarLocal) : tasaFinalUsd;
+
+            document.getElementById('inpTasaCliente').value = tasaFinal.toFixed(2);
+            calcularDesdeCapital();
+        }
+
+        function calcularDesdeBolivares() {
+            const bsDeseados = parseFloat(document.getElementById('inpMontoBs').value) || 0;
+            const tasaCliente = parseFloat(document.getElementById('inpTasaCliente').value) || 1;
+            if (tasaCliente > 0) {
+                document.getElementById('inpMonto').value = (bsDeseados / tasaCliente).toFixed(2);
+            }
+            calcularFlujo(false);
+        }
+
+        function calcularDesdeCapital() {
+            calcularFlujo(true);
+        }
+
+        function calcularFlujo(actualizarBsInput = true) {
+            const montoCliente = parseFloat(document.getElementById('inpMonto').value) || 0;
+            const costoUsdtBase = parseFloat(document.getElementById('inpCostoUsdt').value) || 0;
+            const ventaUsdtVes = parseFloat(document.getElementById('inpVentaUsdt').value) || 0;
+            const tasaCliente = parseFloat(document.getElementById('inpTasaCliente').value) || 0;
+            const dolarLocal = parseFloat(document.getElementById('inpDolarLocal').value) || 3.75;
+            const feePct = parseFloat(document.getElementById('inpFee').value) || 0;
+
+            bonoActualBs = (modoActual === 'PEN' && montoCliente > 300) ? 5 : 0;
+            document.getElementById('bonoBadge').classList.toggle('activo', bonoActualBs > 0);
+
+            const bolivaresEntregar = (montoCliente * tasaCliente) + bonoActualBs;
+            if (actualizarBsInput) {
+                document.getElementById('inpMontoBs').value = bolivaresEntregar.toFixed(2);
+            }
+
+            let tasaEquilibrio = (costoUsdtBase > 0) ? (ventaUsdtVes / costoUsdtBase) : 0;
+            let usdtNecesarios = (ventaUsdtVes > 0) ? (bolivaresEntregar / ventaUsdtVes) : 0;
+            const costoBase = usdtNecesarios * costoUsdtBase;
+            const costoFee = montoCliente * (feePct / 100);
+            const costoRealTotal = costoBase + costoFee;
+            const gananciaNeta = montoCliente - costoRealTotal;
+            let margenRoi = (montoCliente > 0) ? ((gananciaNeta / montoCliente) * 100) : 0;
+
+            let capitalInverso = (modoActual === 'PEN') ? (montoCliente / dolarLocal) : (montoCliente * dolarLocal);
+            let gananciaInversa = (modoActual === 'PEN') ? (gananciaNeta / dolarLocal) : (gananciaNeta * dolarLocal);
+            let simboloInverso = (modoActual === 'PEN') ? "$ " : "S/ ";
+
+            document.getElementById('outCapitalInverso').innerText = simboloInverso + capitalInverso.toFixed(2);
+            document.getElementById('outGananciaInversa').innerText = simboloInverso + gananciaInversa.toFixed(2);
+
+            document.getElementById('outEquilibrio').innerText = tasaEquilibrio.toFixed(2) + " " + simboloTasa;
+            document.getElementById('outBolivares').innerText = bolivaresEntregar.toLocaleString('es-VE', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " Bs";
+            document.getElementById('outUsdt').innerText = usdtNecesarios.toFixed(2) + " USDT";
+            document.getElementById('outCostoReal').innerText = simbolo + costoRealTotal.toFixed(2);
+
+            const elGanancia = document.getElementById('outGanancia');
+            const elGananciaInversa = document.getElementById('outGananciaInversa');
+            const elMargen = document.getElementById('outMargen');
+            const elStatus = document.getElementById('statusBar');
+
+            elGanancia.innerText = simbolo + gananciaNeta.toFixed(2);
+            elMargen.innerText = margenRoi.toFixed(2) + "%";
+
+            if (gananciaNeta < 0) {
+                elGanancia.classList.remove('profit-value');
+                elGanancia.classList.add('loss-value');
+                elGananciaInversa.style.color = "var(--loss-red)";
+                elMargen.style.color = "var(--loss-red)";
+                elStatus.innerText = "⚠️ RIESGO: Tasa por encima del equilibrio. Estás perdiendo capital.";
+                elStatus.style.color = "var(--loss-red)";
+                elStatus.style.borderColor = "var(--loss-red)";
+            } else {
+                elGanancia.classList.remove('loss-value');
+                elGanancia.classList.add('profit-value');
+                elGananciaInversa.style.color = "var(--profit-green)";
+                elMargen.style.color = "var(--text-main)";
+                elStatus.innerText = "✅ OPERACIÓN RENTABLE: Margen positivo asegurado.";
+                elStatus.style.color = "var(--profit-green)";
+                elStatus.style.borderColor = "var(--profit-green)";
+            }
+
+            actualizarComparador();
+            guardarConfig();
+        }
+
+        function copiarTexto(btnId, texto, labelExito) {
+            navigator.clipboard.writeText(texto).then(() => {
+                const btn = document.getElementById(btnId);
+                const original = btn.innerText;
+                btn.innerText = labelExito;
+                setTimeout(() => { btn.innerText = original; }, 2000);
+            });
+        }
+
+        function copiarCierre() {
+            const monto = parseFloat(document.getElementById('inpMonto').value) || 0;
+            const tasa = parseFloat(document.getElementById('inpTasaCliente').value) || 0;
+            const bono = (modoActual === 'PEN' && monto > 300) ? 5 : 0;
+            const totalBs = (monto * tasa) + bono;
+            const bsFormateado = totalBs.toLocaleString('es-VE', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " Bs";
+
+            const texto = [
+                "🤖 *REMESAS BALTODANO — Datos para cerrar tu envío*👾",
+                `Monto a enviar 💴: *${simbolo}${monto.toFixed(2)}*`,
+                `Recibe en Venezuela (Pago Móvil) 🛩️ : *${bsFormateado}*`,
+                `Tasa del día: ${tasa.toFixed(2)} ${simboloTasa}`,
+                "",
+                "*Medios disponibles en Perú:*",
+                "- Yape / Plin",
+                "- BCP / BBVA",
+                "",
+                "*Grupo Baltodano, agradece su preferencia* 🧑🏽‍🔧 🧑🏽‍🔧"
+            ].join("\n");
+
+            copiarTexto('btnCierre', texto, "✅ ¡Mensaje de cierre copiado!");
+        }
+
+        function registrarOperacion() {
+            const cliente = (document.getElementById('inpCliente').value || '').trim() || 'Sin nombre';
+            const monto = parseFloat(document.getElementById('inpMonto').value) || 0;
+            const tasa = parseFloat(document.getElementById('inpTasaCliente').value) || 0;
+            const bs = document.getElementById('outBolivares').innerText;
+            const usdt = document.getElementById('outUsdt').innerText;
+            const gananciaTxt = document.getElementById('outGanancia').innerText.replace(/[^0-9.-]/g, '');
+            const ganancia = parseFloat(gananciaTxt) || 0;
+            const hora = new Date().toLocaleTimeString('es-PE', { hour: '2-digit', minute: '2-digit' });
+
+            historial.unshift({ hora, cliente, moneda: modoActual, monto, tasa, bs, bono: bonoActualBs, usdt, ganancia });
+            localStorage.setItem('rb_historial', JSON.stringify(historial));
+            document.getElementById('inpCliente').value = '';
+            renderHistorial();
+        }
+
+        function eliminarOperacion(index) {
+            if (!confirm('¿Eliminar esta operación del historial?')) return;
+            historial.splice(index, 1);
+            localStorage.setItem('rb_historial', JSON.stringify(historial));
+            renderHistorial();
+        }
+
+        function renderHistorial() {
+            const tbody = document.getElementById('historyBody');
+            tbody.innerHTML = '';
+            let sumaPen = 0;
+            let sumaUsd = 0;
+
+            historial.forEach((op, index) => {
+                const sym = op.moneda === 'PEN' ? 'S/ ' : '$ ';
+                if (op.moneda === 'PEN') sumaPen += op.ganancia;
+                else sumaUsd += op.ganancia;
+
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td>${op.hora}</td>
+                    <td>${op.cliente || 'Sin nombre'}</td>
+                    <td>${op.moneda}</td>
+                    <td>${sym}${op.monto.toFixed(2)}</td>
+                    <td>${op.tasa.toFixed(2)}</td>
+                    <td>${op.bs}</td>
+                    <td>${op.bono ? `+${op.bono} Bs` : '—'}</td>
+                    <td>${op.usdt}</td>
+                    <td style="color:${op.ganancia < 0 ? 'var(--loss-red)' : 'var(--profit-green)'}; font-weight:bold;">${sym}${op.ganancia.toFixed(2)}</td>
+                    <td><button class="btn-secondary" style="padding:4px 8px; color:var(--loss-red); border-color:rgba(239,68,68,0.5);" onclick="eliminarOperacion(${index})" title="Eliminar">🗑️</button></td>
+                `;
+                tbody.appendChild(tr);
+            });
+
+            document.getElementById('historyStats').innerHTML =
+                `${historial.length} operación(es) • Ganancia acumulada: <strong>S/ ${sumaPen.toFixed(2)}</strong> | <strong>$ ${sumaUsd.toFixed(2)}</strong>`;
+        }
+
+        function exportarCSV() {
+            if (historial.length === 0) return;
+            const filas = [['Hora', 'Cliente', 'Moneda', 'Capital', 'Tasa', 'Bolivares', 'Bono_Bs', 'USDT', 'Ganancia']];
+            historial.forEach(op => {
+                filas.push([
+                    op.hora,
+                    `"${(op.cliente || 'Sin nombre').replace(/"/g, '""')}"`,
+                    op.moneda,
+                    op.monto.toFixed(2),
+                    op.tasa.toFixed(2),
+                    `"${op.bs}"`,
+                    op.bono || 0,
+                    op.usdt,
+                    op.ganancia.toFixed(2)
+                ]);
+            });
+            const csv = filas.map(r => r.join(',')).join('\n');
+            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `remesas_baltodano_${new Date().toISOString().slice(0,10)}.csv`;
+            a.click();
+            URL.revokeObjectURL(url);
+        }
+
+        function limpiarHistorial() {
+            if (!confirm('¿Seguro que deseas borrar todo el historial del día?')) return;
+            historial = [];
+            localStorage.removeItem('rb_historial');
+            renderHistorial();
+        }
+
+        // Inicio
+        cargarConfig();
+        cambiarMoneda(true);
+        renderHistorial();
+    </script>
+</body>
+</html>
